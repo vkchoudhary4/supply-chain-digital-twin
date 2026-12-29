@@ -1,0 +1,114 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>VJAMS Foods | Supply Chain Digital Twin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#172e47;font:14px/1.5 system-ui}header{background:#102941;color:white}main,nav{max-width:1460px;margin:auto;padding:18px 3%}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:21px;letter-spacing:-.6px}h2{font-size:17px;letter-spacing:-.3px}h3{font-size:14px}small{font-size:12px;color:#556b80}header small,.dark small{color:#aed4e0}button,input,select{border:1px solid #cad6e0;border-radius:8px;background:white;color:#203d58;font:600 13px system-ui;padding:10px;cursor:pointer}input{width:78px}button:hover{border-color:#00897d;background:#eafaf6}button.active,.primary{background:#00766c;color:white;border-color:#00766c}.primary:hover{background:#005b55}button:disabled{opacity:.55;cursor:default}.grid{display:grid;grid-template-columns:310px minmax(0,1fr) 285px;gap:16px;margin:16px 0;align-items:start}article,section,dialog{border:1px solid #dce4eb;background:white;border-radius:14px;padding:18px;min-width:0;box-shadow:0 3px 8px #27415706}section{margin-top:14px}.dark{background:#132f48;color:white;background-image:radial-gradient(#294860 1px,transparent 1px);background-size:15px 15px}.pair,.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}.pair button{padding:7px 3px;font-size:12px}.lever{margin-top:13px}.lever b{font-size:13px}.stats{gap:14px;margin:16px 0}.stats b{font-size:22px;display:block}.stats span{float:right;font-weight:700}progress{display:block;width:100%;height:10px;accent-color:#008477;margin-top:5px}.warn{color:#aa4012}.dark p{font-size:13px;color:#c9e2ed}svg{width:100%;display:block}#events button{display:flex;width:100%;justify-content:space-between;margin:8px 0;text-align:left}#events button:after{content:'→'}#events .active{background:#a6441a}#impact{padding:13px;background:#fff4e6;border-radius:9px;margin:13px 0;color:#813818}#impact:empty{display:none}#log{font-size:12px;max-height:180px;overflow:auto}#log p{padding:7px 0;border-bottom:1px solid #dae4ec}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}th,td{padding:10px;border-bottom:1px solid #e1e7ee}th:first-child,td:first-child{text-align:left}dialog{max-width:min(680px,94vw);padding:25px}dialog::backdrop{background:#0a2539aa}dialog p,details p{margin:10px 0}summary{cursor:pointer;font-weight:600}footer{padding:20px 0;color:#51677c}.tag{font-size:11px;font-weight:750;letter-spacing:1.4px;color:#00766c}.pill{border-radius:20px;padding:4px 10px;background:#214962;color:#a8f3e0;font-size:12px}@media(max-width:1100px){.grid{grid-template-columns:290px minmax(0,1fr)}.right{grid-column:1/-1}#events{display:grid;grid-template-columns:1fr 1fr;gap:5px}}@media(max-width:760px){.grid{display:flex;flex-direction:column}.grid>*{width:100%}.center{order:-1}article,section{padding:13px}h1{font-size:18px}}
+</style>
+<header><nav><div><h1>VJAMS Foods <span style="color:#69ddc8"> / </span> Supply Chain Digital Twin</h1><small>Global Supply Chain · Executive MBA · Network simulation 2.0</small></div><div class=row><button onclick="guide.showModal()">Class brief & model</button><button onclick="resetTwin()">Reset twin</button></div></nav></header>
+<main><div class=row><div><div class=tag>Network design challenge</div><h2>Protect service within your annual cost limit.</h2></div><div class=row><label>Limit ($M) <input id=budget type=number min=80 max=200 value=160 onchange="updateLimit()"></label><button id=pin class=primary onclick="pinA()">Save design A</button><button onclick="document.querySelector('#compare').scrollIntoView()">Compare ↓</button></div></div>
+<div class=grid><article><div class=row><h2>Design levers</h2><small>Annual Δ</small></div><div id=levers></div></article>
+<div class=center><article class=dark><div class=row><h2>Network map</h2><span id=status class=pill></span></div><div id=map></div><p id=insight></p></article>
+<section><div class=row><h2>Performance twin</h2><small id=mode></small></div><div id=metrics class=stats></div><div id=budgetInfo></div><progress id=bar></progress></section>
+<section><h2>Service recovery</h2><small>Daily demand served · first 42 days after impact</small><div id=chart></div><small id=legend></small></section></div>
+<article class=right><h2>Test disruption</h2><small>Each test starts from baseline.</small><div id=events></div><button onclick="test(-1)">Clear shock</button><div id=impact aria-live=polite></div><h3 style="margin-top:16px">Event log</h3><div id=log></div></article></div>
+<article id=compare><div class=row><h2>Stress test · all scenarios</h2><div class=row><button id=restore onclick="restoreA()">Restore A</button><button onclick="downloadCSV()">Export CSV</button></div></div><p id=summary></p><div id=table style="overflow:auto"></div><p id=question style="margin-top:14px"></p></article>
+<footer>VJAMS Foods · Illustrative classroom assumptions · <span id=storage>Saved in this browser</span> · USD millions</footer></main>
+<dialog id=guide><button style="float:right" onclick="guide.close()">Close</button><h2>Board mandate</h2><p>VJAMS distributes chilled food across Asia. Build a network under the annual cost limit. Aim to serve 95% of demand over the first 42 days of each disruption. Among compliant designs, minimize the largest total annual cost across the eight tests. Report any missed target.</p><p>1. Agree on a strategy and save A. 2. Select a shock. Change one investment at a time to create B. 3. Compare all scenarios and export the results. Explain who bears the risk when the cheapest design fails.</p><h3>Model assumptions</h3><p>Annual operating cost starts at $80M plus the selected premiums. Budget applies before shocks. Each scenario adds a one-time expense or margin loss and $0.6M per equivalent day of missed demand. Lost service falls linearly from its initial depth to zero over the recovery period. The 42-day fill rate uses the area under that shortfall. Lead time includes the peak delay. Incident costs are illustrative and scenarios are independent.</p><details><summary>Indices and scenario parameters</summary><p>Resilience starts at 40 and ESG at 50. Selected options add the points below. Risk starts at 100 and falls with controls. Competitiveness starts at 66, loses 0.38 per $1M premium and gains 5 for automation and 6 for planning. During a shock, subtract peak service loss in points from resilience, add half that loss to risk and subtract half the incident expense in millions from competitiveness. Scores are bounded at 0–100 and are teaching indices, not probabilities.</p><div id=params></div></details></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const levers=[
+['Supplier base','Single source','Dual source',25,20,10,0,1],
+['Inventory strategy','Lean (JIT)','Buffer stock',9,10,8,-4,0],
+['Geo. structure','Concentrated','Dispersed',16,16,12,-3,2],
+['Network visibility','Blind (Tier 1)','Full traceability',6,7,13,6,0],
+['ESG standards','Compliance','Proactive',7,2,6,22,0],
+['Quality control','Basic','Strict',5,4,8,4,1],
+['Automation level','Manual','Automated',10,5,4,3,-3],
+['Demand planning','Basic','Advanced',4,5,6,5,-1],
+['Supplier certification','Minimal','Certified',5,5,9,12,0],
+['Contingency reserves','None','Strategic',8,9,7,0,0]]
+// name, peak shortfall %, recovery days, delay, direct loss, [control, residual fraction]
+const shocks=[
+['Port Shutdown',40,30,20,12,[[2,.3],[1,.7],[9,.75]]],
+['Tier-2 Failure',65,38,24,22,[[3,.55],[8,.75],[0,.6],[1,.8]]],
+['Labor Strike',48,24,12,15,[[6,.4],[2,.65],[4,.8]]],
+['Carbon Tax',0,0,0,32,[[4,.35],[3,.85],[8,.8]]],
+['Price War',0,0,0,36,[[6,.65],[7,.65],[9,.9]]],
+['Cold Chain Failure',55,18,9,18,[[3,.6],[5,.5],[2,.8]]],
+['Food Recall',75,40,21,40,[[5,.55],[8,.7],[3,.45]]],
+['Demand Surge',35,21,8,10,[[7,.45],[1,.55],[9,.65]]]]
+const clamp=v=>Math.min(100,Math.max(0,v)),f=v=>Number(v.toFixed(2)),money=v=>'$'+f(v)+'M'
+function model(x,s=-1){
+ const add=k=>levers.reduce((a,l,i)=>a+x[i]*l[k],0)
+ const base=80+add(3),[name,p,d,l,fee,controls]=shocks[s]||['Baseline',0,0,0,0,[]]
+ const active=controls.filter(([i])=>x[i]),factor=active.reduce((v,[,r])=>v*r,1)
+ const peak=p*factor,days=Math.ceil(d*Math.sqrt(factor)),lost=peak*days/200,extra=fee*factor+.6*lost
+ return {name,base,peak,days,extra,total:base+extra,fill:100-100*lost/42,lead:14+add(7)+Math.ceil(l*factor),scores:[clamp(40+add(4)-peak),clamp(100-add(5)+peak/2),clamp(50+add(6)),clamp(66-add(3)*.38+5*x[6]+6*x[7]-extra/2)],active:active.map(([i])=>levers[i][2])}
+}
+let x=Array(10).fill(0),a=null,s=-1,limit=160,logs=[]
+const key='vjams.foods.v2'
+try{let v=JSON.parse(localStorage.getItem(key));if(v)({x,a,s,limit,logs}=v)}catch{}
+function note(t){logs.unshift(t);logs=logs.slice(0,15);render()}
+function updateLimit(){limit=Math.max(80,Math.min(200,Math.round(+$('budget').value)));note('Cost limit '+money(limit))}
+function change(i,j){x[i]=j;note(levers[i][0]+' · '+levers[i][j+1])}
+function test(i){s=i;note(model(x,s).name+' · '+f(model(x,s).fill)+'% served')}
+function pinA(){if(a&&!confirm('Replace the saved design?'))return;a=x.slice();note('A saved at '+money(model(a).base))}
+function restoreA(){x=a.slice();note('Restored A')}
+function resetTwin(){if(confirm('Clear both designs and the event log?')){x.fill(0);a=null;s=-1;limit=160;logs=[];note('Twin reset')}}
+
+function network(){
+ let groups=[['Australia',...(x[0]?['Thailand']:[])],['Singapore',...(x[2]?['Kuala Lumpur']:[])],['Jakarta','Manila']]
+ let pts=groups.map((g,i)=>g.map((name,j)=>[92+210*i,g.length===1?120:66+j*112,name]))
+ let svg='<svg viewBox="0 0 604 224" role="img" aria-label="Supplier to hub to market routes">'
+ pts.slice(0,2).forEach((g,i)=>g.forEach(([u,v],j)=>pts[i+1].forEach(([p,q],k)=>{
+ let hit=(s===0&&(i?j:k)===0)||(s===1&&!i&&!j)
+ svg+='<path d="M'+(u+65)+' '+v+' Q'+(u+105)+' '+v+' '+(p-65)+' '+q+'" fill="none" stroke="'+(hit?'#ff986d':'#63d6c2')+'" stroke-width="2" stroke-dasharray="'+(hit?'6 4':'0')+'"/>'
+ })))
+ pts.forEach((g,i)=>{
+ svg+='<text x="'+g[0][0]+'" y="18" fill="#b1c8db" text-anchor="middle" font-size="12" letter-spacing="2">'+['SUPPLY','HUBS','MARKETS'][i]+'</text>'
+ g.forEach(([u,v,n])=>{
+ let col=['#60dac5','#ffc475','#99c7ff'][i]
+ svg+='<g transform="translate('+u+' '+v+')"><rect x="-66" y="-28" width="132" height="56" rx="11" fill="#1b405b" stroke="'+col+'"/><path d="'+['M-13 -5V-16L-5 -11V-16L3 -11V-20H10V-5Z','M-13 -12L0 -21 13 -12V-4H5V-12H-5V-4H-13Z','M-13 -12L-9 -20H9L13 -12ZM-10 -10H10V-4H-10Z'][i]+'" fill="'+col+'"/><text y="17" fill="white" text-anchor="middle" font-size="15">'+n+'</text></g>'
+ })
+ })
+ $('map').innerHTML=svg+'</svg>'
+ $('insight').textContent=(x[0]?'Two supply origins. ':'One supply origin. ')+(x[2]?'Two hubs allow rerouting.':'All orders pass through Singapore.')+(s===0?' Orange routes depend on the closed port.':s===1?' Orange shows upstream exposure.':'')
+}
+function chart(m){
+ const line=(r,color,dash)=>'<path d="M42 '+(12+r.peak)+' L'+(42+r.days*12)+' 12 H546" fill="none" stroke="'+color+'" stroke-width="3" stroke-dasharray="'+dash+'"/>'
+ $('chart').innerHTML='<svg viewBox="0 0 564 142">'+[0,25,50,75,100].map(y=>'<path d="M42 '+(12+y)+'h504" stroke="#dee6ef"/><text x="0" y="'+(16+y)+'" fill="#536b80" font-size="13">'+(100-y)+'%</text>').join('')+line(m,'#00766c','0')+(a?line(model(a,s),'#e68a31','6 5'):'')+[0,7,14,21,28,35,42].map(d=>'<text x="'+(42+d*12)+'" y="134" text-anchor="middle" fill="#536b80" font-size="13">'+d+'d</text>').join('')+'</svg>'
+ $('legend').textContent='Teal · Current'+(a?'   /   Orange dashed · A':'')+'   /   '+(m.days?'Full service by day '+m.days:'No service interruption')
+}
+const cases=()=>shocks.map((_,i)=>i)
+function compare(){
+ let b=cases().map(i=>model(x,i)),old=a&&cases().map(i=>model(a,i))
+ let worst=b.reduce((r,m)=>r.total>m.total?r:m)
+ let changes=a?levers.filter((l,i)=>a[i]!==x[i]).map(l=>l[0]):[]
+ $('summary').textContent=a?'Changed since A · '+(changes.join(', ')||'No changes yet. Edit the levers to create B.'):'Save A, then change the network to compare both designs under identical disruptions.'
+ $('table').innerHTML='<table><tr><th>Disruption</th>'+(a?'<th>A cost</th><th>A fill</th>':'')+'<th>Current cost</th><th>Current fill</th><th>Lead time</th><th>Recovery</th>'+(a?'<th>Cost Δ vs A</th>':'')+'</tr>'+b.map((r,i)=>'<tr><td>'+r.name+'</td>'+(a?'<td>'+money(old[i].total)+'</td><td>'+f(old[i].fill)+'%</td>':'')+'<td>'+money(r.total)+'</td><td class="'+(r.fill<95?'warn':'')+'">'+f(r.fill)+'%</td><td>'+r.lead+' d</td><td>'+r.days+' d</td>'+(a?'<td>'+money(r.total-old[i].total)+'</td>':'')+'</tr>').join('')+'</table>'
+ $('question').textContent='Current design meets service in '+b.filter(r=>r.fill>=95).length+'/8 tests. Highest cost · '+worst.name+' at '+money(worst.total)+'. Which investment would you defend if the board cut the budget by $10M?'
+}
+function render(){
+ let m=model(x,s)
+ $('budget').value=limit
+ $('pin').textContent=a?'Replace A':'Save design A'
+ $('restore').disabled=!a
+ $('levers').innerHTML=levers.map(([name,u,v,c],i)=>'<div class=lever><div class=row><b>'+name+'</b><small>+'+money(c)+'</small></div><div class=pair>'+[u,v].map((label,j)=>'<button aria-pressed="'+(x[i]===j)+'" class="'+(x[i]===j?'active':'')+'" onclick="change('+i+','+j+')">'+label+'</button>').join('')+'</div></div>').join('')
+ $('events').innerHTML=shocks.map(([n],i)=>'<button class="'+(i===s?'active':'')+'" onclick="test('+i+')">'+n+'</button>').join('')
+ $('impact').textContent=s<0?'':'Impact · +'+money(m.extra)+' including lost service. '+(m.active.length?'Mitigated by '+m.active.join(', ')+'.':'No matching safeguards selected.')+(s===0&&!x[2]?' A second supplier still uses the same port.':'')
+ $('log').innerHTML=logs.map(t=>'<p>'+t+'</p>').join('')||'Ready for design decisions.'
+ $('mode').textContent=$('status').textContent=m.name
+ $('metrics').innerHTML=[['Total annual cost',money(m.total)],['Peak lead time',m.lead+' days'],['42-day fill rate',f(m.fill)+'%'],['Incident cost',money(m.extra)]].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+m.scores.map((v,i)=>'<div><span>'+f(v)+'</span>'+['Resilience','Risk exposure ↓','ESG rating','Competitiveness'][i]+'<progress max=100 value="'+v+'" style="accent-color:'+(i===1?'#cd663b':'#008477')+'"></progress></div>').join('')
+ $('budgetInfo').className=m.base>limit?'warn':''
+ $('budgetInfo').textContent='Baseline '+money(m.base)+' · '+money(Math.abs(limit-m.base))+(m.base>limit?' over budget':' available')
+ $('bar').max=limit;$('bar').value=m.base
+ network();chart(m);compare()
+ try{localStorage.setItem(key,JSON.stringify({x,a,s,limit,logs}))}catch{$('storage').textContent='Session only'}
+}
+function downloadCSV(){
+ let rows=[['Design','Budget M','Scenario','Base M','Incident M','Total M','Fill percent','Recovery days','Peak lead days','Resilience','Risk','ESG','Competitiveness',...levers.map(l=>l[0])]]
+ for(let [label,plan] of [['A',a],['Current',x]])if(plan)for(let i of [-1,...cases()]){
+ let r=model(plan,i);rows.push([label,limit,r.name,r.base,f(r.extra),f(r.total),f(r.fill),r.days,r.lead,...r.scores.map(f),...plan.map((v,j)=>levers[j][1+v])])}
+ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([rows.map(row=>row.join(',')).join('\r\n')],{type:'text/csv'}));link.download='VJAMS-comparison.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)
+}
+$('params').innerHTML='<p>Premium option · resilience / risk reduction / ESG / lead days</p>'+levers.map(l=>l[2]+' · '+l.slice(4).join(' / ')).join('<br>')+'<p>Shock · peak loss % / days / delay / direct $M. Multiply peak, delay and direct loss by the listed factors for selected safeguards. Duration scales with the square root of their product. Round days up.</p>'+shocks.map(l=>l.slice(0,5).join(' / ')+'<br>'+l[5].map(([i,k])=>levers[i][2]+' ×'+k).join(', ')).join('<p></p>')
+render()
+</script></html>
